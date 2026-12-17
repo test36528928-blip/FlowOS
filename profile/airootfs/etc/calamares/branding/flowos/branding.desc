@@ -9,10 +9,10 @@ navigation: widget
 strings:
   productName: FlowOS
   shortProductName: FlowOS
-  version: '1.0'
-  shortVersion: '1.0'
-  versionedName: FlowOS 1.0
-  shortVersionedName: FlowOS 1.0
+  version: '1.0.1'
+  shortVersion: '1.0.1'
+  versionedName: FlowOS 1.0.1
+  shortVersionedName: FlowOS 1.0.1
   bootloaderEntryName: FlowOS
   productUrl: https://flowosweb.netlify.app/
   supportUrl: https://flowosweb.netlify.app/

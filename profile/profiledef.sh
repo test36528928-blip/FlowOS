@@ -5,7 +5,7 @@ iso_name="flowos"
 iso_label="FLOWOS_2026"
 iso_publisher="FlowOS Project"
 iso_application="FlowOS Live"
-iso_version="1.0.0"
+iso_version="1.0.1"
 install_dir="flowos"
 bootmodes=('bios.syslinux'
            'uefi.grub')

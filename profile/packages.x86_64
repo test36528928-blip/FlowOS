@@ -75,7 +75,7 @@ ndisc6
 nfs-utils
 nilfs-utils
 nmap
-ntfsprogs
+ntfs-3g
 nvme-cli
 open-iscsi
 open-vm-tools
@@ -139,13 +139,12 @@ pipewire
 pipewire-pulse
 wireplumber
 xorg-server
-
 networkmanager
 breeze
 kwin
 breeze-icons
 plasma-nm
-
+calamares
 kcoreaddons
 kpmcore
 libpwquality
