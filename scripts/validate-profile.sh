@@ -10,6 +10,8 @@ fail() {
   exit 1
 }
 
+bash "${ROOT_DIR}/scripts/set-version.sh" --check
+
 profile_version="$(sed -n 's/^iso_version="\([^"]*\)"/\1/p' "${PROFILE_DIR}/profiledef.sh")"
 os_version="$(sed -n 's/^VERSION_ID=//p' "${AIROOTFS}/etc/os-release" | tr -d '"')"
 branding_version="$(sed -n "s/^  shortVersion: '\([^']*\)'/\1/p" "${AIROOTFS}/etc/calamares/branding/flowos/branding.desc")"
@@ -19,9 +21,11 @@ branding_version="$(sed -n "s/^  shortVersion: '\([^']*\)'/\1/p" "${AIROOTFS}/et
 [[ "${profile_version}" == "${branding_version}" ]] || fail "profile version (${profile_version}) differs from Calamares branding (${branding_version})"
 
 bash -n "${PROFILE_DIR}/profiledef.sh"
+bash -n "${ROOT_DIR}/scripts/set-version.sh"
+bash -n "${ROOT_DIR}/scripts/validate-profile.sh"
 bash -n "${AIROOTFS}/usr/local/bin/choose-mirror"
 bash -n "${AIROOTFS}/root/.automated_script.sh"
-shellcheck -S error "${PROFILE_DIR}/profiledef.sh" "${AIROOTFS}/usr/local/bin/choose-mirror" "${AIROOTFS}/root/.automated_script.sh"
+shellcheck -S error "${PROFILE_DIR}/profiledef.sh" "${ROOT_DIR}/scripts/set-version.sh" "${ROOT_DIR}/scripts/validate-profile.sh" "${AIROOTFS}/usr/local/bin/choose-mirror" "${AIROOTFS}/root/.automated_script.sh"
 
 python - "${AIROOTFS}/etc/calamares" <<'PY'
 import pathlib
@@ -38,16 +42,15 @@ for path in files:
     print(f"YAML OK: {path.relative_to(root)}")
 PY
 
-# Confirm that the package manifest resolves against the enabled official repositories.
+grep -Fxq "calamares" "${PROFILE_DIR}/packages.x86_64" ||
+  fail "Calamares is missing from packages.x86_64"
+
 mapfile -t packages < <(sed -e 's/#.*$//' -e '/^[[:space:]]*$/d' "${PROFILE_DIR}/packages.x86_64")
 (("${#packages[@]}" > 0)) || fail "profile/packages.x86_64 is empty"
-if ! pacman -Sp --noconfirm "${packages[@]}" >/tmp/flowos-pacman-plan.txt 2>/tmp/flowos-pacman-errors.txt; then
+if ! pacman --config "${PROFILE_DIR}/pacman.conf" -Sp --noconfirm "${packages[@]}" >/tmp/flowos-pacman-plan.txt 2>/tmp/flowos-pacman-errors.txt; then
   cat /tmp/flowos-pacman-errors.txt >&2
-  fail "one or more x86_64 packages cannot be resolved from profile/pacman.conf"
+  fail "the x86_64 package manifest cannot be resolved from the configured repositories; Calamares must be supplied by a configured signed package repository or a reproducible package build before ISO creation"
 fi
-
-grep -Fxq "calamares" "${PROFILE_DIR}/packages.x86_64" ||
-  fail "Calamares configuration exists, but the calamares package is missing from packages.x86_64"
 
 [[ ! -e "${AIROOTFS}/etc/systemd/system/multi-user.target.wants/sshd.service" ]] ||
   fail "sshd is still enabled by default in the live image"
