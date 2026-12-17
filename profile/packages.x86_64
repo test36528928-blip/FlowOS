@@ -78,6 +78,11 @@ nmap
 ntfsprogs
 nvme-cli
 open-iscsi
+nfs-utils
+nmap
+ntfsprogs
+nvme-cli
+open-iscsi
 open-vm-tools
 openconnect
 openpgp-card-tools
@@ -139,13 +144,12 @@ pipewire
 pipewire-pulse
 wireplumber
 xorg-server
-
 networkmanager
 breeze
 kwin
 breeze-icons
 plasma-nm
-
+calamares
 kcoreaddons
 kpmcore
 libpwquality
